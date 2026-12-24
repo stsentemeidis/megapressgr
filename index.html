@@ -240,10 +240,9 @@
 
   /* ===================== TESTIMONIAL ===================== */
   .testimonials{ padding:72px 0; }
-  .tcarousel{ position:relative; }
-  .tslide{ display:none; text-align:center; }
-  .tslide.active{ display:block; animation:tfade .45s ease; }
-  @keyframes tfade{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .tcarousel{ display:grid; }
+  .tslide{ grid-area:1 / 1; text-align:center; opacity:0; visibility:hidden; transition:opacity .4s ease; pointer-events:none; display:flex; flex-direction:column; justify-content:center; }
+  .tslide.active{ opacity:1; visibility:visible; pointer-events:auto; }
   .tnav{ display:flex; align-items:center; justify-content:center; gap:22px; margin-top:30px; }
   .tprev,.tnext{ background:none; border:1px solid var(--line-strong); color:var(--paper-dim); width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:border-color .2s ease,color .2s ease; line-height:1; }
   .tprev:hover,.tnext:hover{ border-color:var(--orange); color:var(--orange); }
