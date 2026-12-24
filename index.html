@@ -240,6 +240,16 @@
 
   /* ===================== TESTIMONIAL ===================== */
   .testimonials{ padding:72px 0; }
+  .tcarousel{ position:relative; }
+  .tslide{ display:none; text-align:center; }
+  .tslide.active{ display:block; animation:tfade .45s ease; }
+  @keyframes tfade{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .tnav{ display:flex; align-items:center; justify-content:center; gap:22px; margin-top:30px; }
+  .tprev,.tnext{ background:none; border:1px solid var(--line-strong); color:var(--paper-dim); width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:border-color .2s ease,color .2s ease; line-height:1; }
+  .tprev:hover,.tnext:hover{ border-color:var(--orange); color:var(--orange); }
+  .tdots{ display:flex; gap:9px; }
+  .tdot{ width:8px; height:8px; border-radius:50%; background:var(--line-strong); cursor:pointer; transition:background .2s ease; }
+  .tdot.active{ background:var(--orange); }
   .testimonial{ text-align:center; }
   .quote-mark{ font-family:var(--display); font-size:44px; color:var(--orange-dim); line-height:1; margin-bottom:2px; }
   blockquote{ font-family:var(--display); font-weight:500; font-size:clamp(16px,1.8vw,22px); line-height:1.55; max-width:1100px; margin:0 auto; letter-spacing:-0.005em; }
@@ -2071,6 +2081,28 @@ document.addEventListener('keydown', e => {
   if(location.hash === "#"){
     history.replaceState(null, "", location.pathname + location.search);
   }
+})();
+</script>
+
+<script>
+/* ═══════════════════ TESTIMONIALS CAROUSEL ═══════════════════ */
+(function(){
+  const car = document.getElementById('tcarousel');
+  if(!car) return;
+  const slides = [...car.querySelectorAll('.tslide')];
+  const dots   = [...document.querySelectorAll('.tdot')];
+  if(slides.length < 2) return;           // single testimonial — no controls
+  let i = 0;
+  function show(n){
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s,k)=> s.classList.toggle('active', k===i));
+    dots.forEach((d,k)=> d.classList.toggle('active', k===i));
+  }
+  const prev = document.querySelector('.tprev');
+  const next = document.querySelector('.tnext');
+  if(prev) prev.addEventListener('click', ()=> show(i-1));
+  if(next) next.addEventListener('click', ()=> show(i+1));
+  dots.forEach((d,k)=> d.addEventListener('click', ()=> show(k)));
 })();
 </script>
 

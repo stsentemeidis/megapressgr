@@ -174,16 +174,23 @@ function renderContacts(listSel, arr, delType){ const el=$(listSel); el.innerHTM
 let editingTid=null;
 function renderTestimonials(){
   const el=$('#tlist'); el.innerHTML='';
-  (DATA.testimonials||[]).forEach(t=>{
-    const d=document.createElement('div'); d.className='mrow';
-    const short=(t.quote||'').slice(0,70)+((t.quote||'').length>70?'…':'');
-    d.innerHTML=`<span></span><div><div class="m-name">${esc(short)}</div><div class="m-meta">${esc(t.name||'')}${t.role?' · '+esc(t.role):''}</div></div><div class="rowbtns"><button class="edit-btn">Edit</button><button class="del-btn">Remove</button></div>`;
+  const arr=DATA.testimonials||[];
+  arr.forEach(t=>{
+    const d=document.createElement('div'); d.className='mrow'; d.draggable=true; d.dataset.id=t.id;
+    const short=(t.quote||'').slice(0,64)+((t.quote||'').length>64?'…':'');
+    d.innerHTML=`<span class="grip" title="Drag to reorder">⠿</span><div><div class="m-name">${esc(short)}</div><div class="m-meta">${esc(t.name||'')}${t.role?' · '+esc(t.role):''}</div></div><div class="rowbtns"><button class="edit-btn">Edit</button><button class="del-btn">Remove</button></div>`;
     d.querySelector('.edit-btn').addEventListener('click',()=>{ editingTid=t.id; $('#tQuote').value=t.quote||''; $('#tName').value=t.name||''; $('#tRole').value=t.role||''; $('#saveTestimonial').textContent='Save changes'; $('#clearTestimonial').style.display=''; window.scrollTo(0,0); });
     d.querySelector('.del-btn').addEventListener('click',async function(){ if(!confirm('Remove this testimonial?'))return; this.textContent='…'; try{ await api('delete',{method:'POST',body:JSON.stringify({type:'testimonial',id:t.id})}); d.remove(); }catch(e){ this.textContent='Remove'; alert('Error: '+e.message); } });
+    d.addEventListener('dragstart',()=>d.classList.add('dragging'));
+    d.addEventListener('dragend',()=>{ d.classList.remove('dragging'); saveTOrder(); });
     el.appendChild(d);
   });
-  if(!(DATA.testimonials||[]).length) el.innerHTML='<p class="status">No testimonials yet.</p>';
+  if(!arr.length){ el.innerHTML='<p class="status">No testimonials yet.</p>'; return; }
+  el.ondragover=(e)=>{ e.preventDefault(); const dragging=el.querySelector('.dragging'); if(!dragging)return; const after=tDragAfter(el,e.clientY); if(after==null) el.appendChild(dragging); else el.insertBefore(dragging,after); };
 }
+function tDragAfter(container,y){ let closest={offset:-Infinity,element:null}; [...container.querySelectorAll('.mrow:not(.dragging)')].forEach(child=>{ const box=child.getBoundingClientRect(); const offset=y-box.top-box.height/2; if(offset<0&&offset>closest.offset) closest={offset,element:child}; }); return closest.element; }
+async function saveTOrder(){ const ids=[...$('#tlist').querySelectorAll('.mrow')].map(r=>r.dataset.id).filter(Boolean); if(!ids.length)return; setStatus('#tStatus','<span class="spin"></span> Saving order…'); try{ await api('reorder-testimonials',{method:'POST',body:JSON.stringify({order:ids})}); setStatus('#tStatus','Order saved — live shortly.','ok'); DATA.testimonials=ids.map(id=>arrFind(id)).filter(Boolean); }catch(e){ setStatus('#tStatus','Reorder failed: '+e.message,'err'); } }
+function arrFind(id){ return (DATA.testimonials||[]).find(t=>t.id===id); }
 function clearTestimonialForm(){ editingTid=null; $('#tQuote').value='';$('#tName').value='';$('#tRole').value=''; $('#saveTestimonial').textContent='Add testimonial'; $('#clearTestimonial').style.display='none'; setStatus('#tStatus',''); }
 $('#clearTestimonial').addEventListener('click',clearTestimonialForm);
 $('#saveTestimonial').addEventListener('click',async function(){

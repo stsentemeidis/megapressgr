@@ -123,18 +123,29 @@ def render_year_filter():
 # ---------- TESTIMONIALS ---------- (whole section renders only if there are any)
 def render_testimonials():
     if not testimonials: return ""
-    items=[]
-    for t in testimonials:
+    slides=[]
+    for i,t in enumerate(testimonials):
         role=t.get("role","")
         attr=f'<span>{esc(t.get("name",""))}</span>'+(f' — {esc(role)}' if role else '')
-        items.append('      <div class="testimonial">\n'
-                     '        <div class="quote-mark">“</div>\n'
-                     f'        <blockquote>{esc(t["quote"])}</blockquote>\n'
-                     f'        <div class="quote-attr">{attr}</div>\n'
-                     '      </div>')
+        active=" active" if i==0 else ""
+        slides.append(f'        <div class="tslide{active}">\n'
+                      '          <div class="quote-mark">“</div>\n'
+                      f'          <blockquote>{esc(t["quote"])}</blockquote>\n'
+                      f'          <div class="quote-attr">{attr}</div>\n'
+                      '        </div>')
+    nav=""
+    if len(testimonials)>1:
+        dots="".join(f'<span class="tdot{" active" if i==0 else ""}" data-i="{i}"></span>' for i in range(len(testimonials)))
+        nav=('\n      <div class="tnav">\n'
+             '        <button class="tprev" aria-label="Previous testimonial">‹</button>\n'
+             f'        <div class="tdots">{dots}</div>\n'
+             '        <button class="tnext" aria-label="Next testimonial">›</button>\n'
+             '      </div>')
     return ('\n  <section class="testimonials" id="testimonials">\n    <div class="wrap">\n'
             '      <p class="eyebrow" style="justify-content:center;margin-bottom:28px;">In their words</p>\n'
-            + "\n".join(items) + '\n    </div>\n  </section>\n')
+            '      <div class="tcarousel" id="tcarousel">\n'
+            + "\n".join(slides) + '\n      </div>'
+            + nav + '\n    </div>\n  </section>\n')
 
 html=open(ROOT/"index.html", encoding="utf-8").read()
 regions=[

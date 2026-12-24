@@ -170,6 +170,17 @@ async function handleApi(request, env, url) {
     return json({ ok: true });
   }
 
+  // POST /api/reorder-testimonials  { order: [id, id, ...] }
+  if (p === "reorder-testimonials" && request.method === "POST") {
+    const { order } = await request.json();
+    const { data, sha } = await ghGetFile(env, "data/testimonials.json");
+    const byId = Object.fromEntries(data.map((t) => [t.id, t]));
+    const next = order.map((id) => byId[id]).filter(Boolean);
+    data.forEach((t) => { if (!order.includes(t.id)) next.push(t); });  // safety: keep any not listed
+    await ghPutFile(env, "data/testimonials.json", next, sha, "Reorder testimonials");
+    return json({ ok: true });
+  }
+
   // POST /api/save-stats  (full array)
   if (p === "save-stats" && request.method === "POST") {
     const stats = await request.json();

@@ -72,6 +72,8 @@
   .rowbtns{display:flex;gap:8px;}
   .edit-btn{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--dim);background:none;border:1px solid var(--line);border-radius:2px;padding:8px 14px;cursor:pointer;}
   .edit-btn:hover{color:var(--orange);border-color:var(--orange);}
+  .grip{cursor:grab;color:var(--steel);user-select:none;font-size:15px;letter-spacing:1px;}
+  #tlist .mrow.dragging{opacity:0.4;}
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;}
   .modal-overlay.open{display:flex;}
   .modal{background:var(--black-2);border:1px solid var(--line-strong);border-radius:6px;padding:28px;max-width:560px;width:100%;max-height:90vh;overflow:auto;}
@@ -182,7 +184,7 @@
     <!-- TESTIMONIALS -->
     <section class="panel" id="p-testimonials">
       <h1 class="panel-title">Testimonials</h1>
-      <p class="panel-note">Quotes shown near the bottom of the page (above "Let's cover your next stage"). Add, edit or remove.</p>
+      <p class="panel-note">Quotes shown as a carousel near the bottom of the page. Add, edit, remove — and <strong style="color:var(--paper);">drag the ⠿ handle</strong> to set the order they appear in.</p>
       <div class="field"><label>Quote</label><textarea id="tQuote" rows="4" placeholder="What the client said…"></textarea></div>
       <div class="row2"><div class="field"><label>Name</label><input type="text" id="tName" placeholder="e.g. Maria Konstantinou"></div><div class="field"><label>Role / company (optional)</label><input type="text" id="tRole" placeholder="e.g. Event Director, Helexpo"></div></div>
       <div class="actions"><button class="btn btn-primary" id="saveTestimonial">Add testimonial</button><button class="btn btn-ghost" id="clearTestimonial" style="display:none">Cancel edit</button><span class="status" id="tStatus"></span></div>
